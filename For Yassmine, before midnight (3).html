@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>For Yassmine, before midnight</title>
+<meta name="claude:search" content="An interactive birthday page for Yassmine: a kitten doctor, a heartbeat, bubbles to pop, candles, a scratch card, a sealed letter and a midnight countdown, under a purple and blue night sky with a sea, flowers and a horse constellation that answers touch, tilt and shaking.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#0a0826;--ink:#fff4ea;--pink:#cbb0ff;--gold:#ffd478;--paper:#fffaf2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:21px/1.4 Gaegu,cursive;text-align:center;overflow-x:hidden}
+#clock{color:var(--gold);padding:10px;font-size:18px}
+main{min-height:calc(100% - 46px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px 22px}
+h1{font-size:32px;margin:0;line-height:1.15}p{margin:0}
+button{font:700 21px Gaegu,cursive;border:0;border-radius:30px;padding:12px 28px;background:var(--pink);color:#2a1030;cursor:pointer;touch-action:manipulation}
+.ghost{background:#ffffff22;color:var(--ink)}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+svg.cat{width:170px}
+.big{font-size:110px;background:none;padding:0;user-select:none;-webkit-user-select:none}
+.beat{animation:b .7s infinite}@keyframes b{20%{transform:scale(1.18)}}
+canvas{touch-action:none;border-radius:16px;max-width:100%}
+.area{position:relative;width:100%;max-width:340px;height:340px}
+.bub{position:absolute;width:96px;height:96px;border-radius:50%;padding:6px;font-size:19px;background:#9db4ff44;color:var(--ink);border:2px solid #ffffff66;animation:f 3s ease-in-out infinite alternate}
+@keyframes f{to{transform:translateY(-14px)}}
+.cake{display:grid;grid-template-columns:repeat(10,1fr);width:100%;max-width:340px;background:linear-gradient(transparent 55%,var(--pink) 55%);border-radius:18px;padding:0 6px 40px}
+.c{background:none;padding:0;font-size:24px;height:54px}
+.letter{background:var(--paper);color:#3a2440;text-align:left;border-radius:6px 22px 6px 22px;padding:22px;max-width:380px;white-space:pre-wrap;min-height:200px}
+.fx{position:fixed;pointer-events:none;font-size:24px;animation:go 1.6s ease-out forwards}
+@keyframes go{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+html{background:var(--bg)}body{background:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;max-width:none;border-radius:0;z-index:-1}
+h1,main>p,#clock{text-shadow:0 2px 14px #0a0826,0 0 6px #0a0826}
+button:not(.big,.c,.bub){box-shadow:0 0 24px #a98bff77}.ghost{backdrop-filter:blur(8px)}
+.letter{box-shadow:0 0 60px #b79bff88;-webkit-user-select:text;user-select:text}
+.bub{background:radial-gradient(circle at 30% 25%,#ffffffaa,#9db4ff44 35%,#7b5bd055);backdrop-filter:blur(3px)}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:17px;pointer-events:none;opacity:0;transition:opacity 1s;text-shadow:0 0 8px #000}
+</style></head><body>
+<div id="clock"></div>
+<main id="s" aria-live="polite"></main>
+<script>
+// ✏️ EDIT YOUR LETTER HERE
+const LETTER=`My Yassmonne,
+
+Twenty years ago today, the world got you. I like to think every flower that was waiting for spring heard about it early.
+
+I love the way you stay soft, even when things are heavy. I love the girl behind the medical books, the tired one, the laughing one, the one who says she’s fine. All of you. There isn’t a version I’d leave out.
+
+I know this date can feel tender. You don’t have to explain it, and you don’t have to carry it alone. Let’s plant something new in it, one small good thing every year, until it starts to feel like a garden.
+
+You’re going to be a beautiful doctor. And while you learn to take care of everyone, I want to be the one who remembers to take care of you.
+
+Happy 20th birthday, my favourite flower, doctor of my heart.
+
+Yours, today and in every season ♡`;
+
+const $=q=>document.querySelector(q),s=$('#s');
+const cat=m=>`<svg class="cat" viewBox="0 0 200 170" aria-hidden="true"><path d="M35 80L38 12L85 45H115L162 12L165 80Z" fill="#f3d9c0"/><ellipse cx="100" cy="100" rx="75" ry="62" fill="#f3d9c0"/>${m=='mad'?'<path d="M55 75l30 14M145 75l-30 14" stroke="#3a2440" stroke-width="7"/>':''}${m=='happy'?'<path d="M60 98q12-16 24 0M116 98q12-16 24 0" stroke="#3a2440" stroke-width="6" fill="none"/>':'<circle cx="72" cy="97" r="13" fill="#3a2440"/><circle cx="128" cy="97" r="13" fill="#3a2440"/><circle cx="76" cy="92" r="4" fill="#fff"/><circle cx="132" cy="92" r="4" fill="#fff"/>'}<path d="M92 115h16l-8 9z" fill="#ff8fb1"/><path d="M58 145q42 38 84 0" stroke="#7fd6c2" stroke-width="6" fill="none"/><circle cx="100" cy="163" r="7" fill="#cfd6e6"/></svg>`;
+const show=h=>{s.innerHTML=h;scrollTo(0,0)};
+const on=(q,f)=>$(q).onclick=f;
+function burst(x,y,e='💗',n=14){for(let i=0;i<n;i++){const d=document.createElement('span');d.className='fx';d.textContent=e;d.style.cssText=`left:${x}px;top:${y}px;--x:${Math.random()*260-130}px;--y:${Math.random()*300-180}px`;document.body.append(d);setTimeout(()=>d.remove(),1600)}}
+let ac;function tone(f,t=0,l=.25){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.18,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)}catch(e){}}
+
+function start(){let n=0;show(cat()+`<h1>psst… Yassmonne</h1><p>Dr. Meow made something for you. Will you see it?</p><div class="row"><button id="y">yes</button><button id="no" class="ghost">no</button></div><p id="m"></p>`);
+on('#y',pulse);on('#no',()=>{n++;$('.cat').outerHTML=cat('mad');$('#m').textContent=['HOW DARE YOUUU!','Wrong answer, doctor.','The “no” button is getting tired…','Fine. It quit.'][Math.min(n-1,3)];$('#y').style.transform=`scale(${1+n*.15})`;$('#no').style.transform=`translate(${Math.random()*80-40}px,${60+Math.random()*30}px)`;if(n>3)$('#no').remove()})}
+
+function pulse(){show(`<h1>Vital signs first</h1><p>Press and <b>hold</b> the heart</p><button class="big" id="h">🫀</button><canvas id="e" width="320" height="90"></canvas><p id="r">listening…</p>`);
+const h=$('#h'),c=$('#e').getContext('2d');let t,x=0,k=0;c.strokeStyle='#7fd6c2';c.lineWidth=3;
+const stop=()=>{clearInterval(t);h.classList.remove('beat')};
+h.onpointerdown=e=>{e.preventDefault();stop();h.classList.add('beat');t=setInterval(()=>{k++;c.beginPath();c.moveTo(x,50);[[8,50],[13,12],[19,78],[25,50],[40,50]].forEach(p=>c.lineTo(x+p[0],p[1]));c.stroke();x+=40;tone(70);tone(60,.15);navigator.vibrate&&navigator.vibrate(30);$('#r').textContent=(72+k*6)+' bpm';if(k==8){stop();h.onpointerdown=null;s.insertAdjacentHTML('beforeend','<p>Diagnosis: someone is very loved.<br>Condition is chronic. No cure.</p><button id="n">accept diagnosis</button>');on('#n',bubbles);$('#n').scrollIntoView()}},450)};
+h.onpointerup=h.onpointercancel=h.onpointerleave=stop;h.oncontextmenu=e=>e.preventDefault()}
+
+function bubbles(){const w=[['this date','You don’t have to like it.'],['the memories','They can sit quietly tonight.'],['the pressure','No need to act happy.'],['exams','L4 can wait ten minutes.'],['overthinking','Breathe in… and out.']];let left=5;
+show(`<h1>Before the cake</h1><p>Pop whatever feels heavy</p><div class="area">${w.map((b,i)=>`<button class="bub" data-i="${i}" style="left:${[2,66,34,4,64][i]}%;top:${[2,8,34,66,68][i]}%;animation-delay:-${i*.7}s">${b[0]}</button>`).join('')}</div><p id="m">&nbsp;</p>`);
+document.querySelectorAll('.bub').forEach(b=>b.onclick=e=>{$('#m').textContent=w[b.dataset.i][1];burst(e.clientX,e.clientY,'✨',8);tone(500+left*80);b.style.visibility='hidden';b.disabled=true;if(!--left){s.insertAdjacentHTML('beforeend','<button id="n">I feel lighter</button>');on('#n',cake);$('#n').scrollIntoView()}})}
+
+function cake(){let left=20;show(`<h1>Twenty candles</h1><p>Tap each flame and think of a wish</p><div class="cake">${'<button class="c" aria-label="candle">🔥</button>'.repeat(20)}</div><p id="m">20 left</p>`);
+document.querySelectorAll('.c').forEach(c=>c.onclick=()=>{c.textContent='🕯️';c.disabled=true;left--;tone(900-left*20,0,.12);$('#m').textContent=left?left+' left':'Wish sealed. Don’t tell me.';if(!left){[[392,0],[392,.3],[440,.6],[392,1.1],[523,1.6],[494,2.1]].forEach(a=>tone(a[0],a[1],.5));burst(innerWidth/2,innerHeight/2,'🎉',30);s.insertAdjacentHTML('beforeend','<button id="n">what’s next?</button>');on('#n',scratch)}})}
+
+function scratch(){show(`<h1>A secret prescription</h1><p>Scratch it with your finger</p><div style="position:relative;width:300px;height:190px"><div style="position:absolute;inset:0;background:var(--paper);color:#3a2440;border-radius:16px;padding:22px"><b>Rx for Yassmine</b><br>1 hug, as often as needed<br>Sleep, before 2 a.m.<br>Me, for life. Do not stop.</div><canvas id="k" width="300" height="190" style="position:absolute;inset:0"></canvas></div><button id="n" hidden>there’s a letter…</button>`);
+const k=$('#k'),c=k.getContext('2d');c.fillStyle='#b9a6e8';c.fillRect(0,0,300,190);let n=0;c.globalCompositeOperation='destination-out';
+k.onpointermove=k.onpointerdown=e=>{const r=k.getBoundingClientRect();c.beginPath();c.arc(e.clientX-r.left,e.clientY-r.top,24,0,7);c.fill();if(++n==35)$('#n').hidden=false};on('#n',envelope)}
+
+function envelope(){show(cat('happy')+`<h1>Sealed for you</h1><button class="big" id="o" aria-label="open the letter">💌</button><p>tap to break the seal</p>`);
+on('#o',e=>{burst(e.clientX,e.clientY);show(`<div class="letter" id="l"></div><div class="row"><button id="j" class="ghost">one more word</button><button id="n">hug me 🤍</button></div>`);
+let i=0;const l=$('#l'),t=setInterval(()=>{l.textContent=LETTER.slice(0,++i);if(i>=LETTER.length)clearInterval(t)},35);l.onclick=()=>i=LETTER.length;
+on('#j',()=>$('#j').textContent='お誕生日おめでとう 🌸');on('#n',()=>{clearInterval(t);end()})})}
+
+function end(){show(cat('happy')+`<h1>Happy 20th, Yassmine</h1><p>Tap anywhere to throw hearts.<br>Stay until midnight.</p><button id="a" class="ghost">play it again</button>`);on('#a',start)}
+document.addEventListener('pointerdown',e=>{if($('#a')&&e.target.id!='a')burst(e.clientX,e.clientY,'💗',7)});
+
+const MID=new Date(2027,0,1);let done=false;
+function tick(){const d=Math.floor((MID-Date.now())/1000);
+if(d>0)$('#clock').textContent=`${d>3600?Math.floor(d/3600)+'h ':''}${Math.floor(d/60)%60}m ${d%60}s of your birthday left, and I’m spending them on you`;
+else{$('#clock').textContent='Midnight. A new year, and you’re in it. I’m so glad.';if(!done){done=true;for(let i=0;i<6;i++)setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight/2,'🎆',20),i*500)}}}
+tick();setInterval(tick,1000);start();
+</script><canvas id="sky" aria-hidden="true"></canvas><div id="hint">Tilt me. Shake me. Hold the sky. Try two fingers.</div>
+<script>(()=>{
+const cv=$('#sky'),g=cv.getContext('2d'),R=Math.random,T=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,px=0,py=0,tx=0,ty=0,parts=[],hold=null,sx=0,sy=0,st=0;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+const stars=Array.from({length:230},(_,i)=>({x:R(),y:R()*.82,z:1+i%3,p:R()*T}));
+const HUE=['#cbb0ff','#8fa8ff','#e7d9ff','#7fc6ff'];
+const horse=[[30,95],[38,60],[45,35],[55,20],[58,5],[64,18],[71,7],[70,24],[82,40],[95,62],[86,72],[74,63],[62,58],[65,78],[73,95]];
+const dot=(x,y,r,c,a=1)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,T);g.fill();g.globalAlpha=1};
+const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
+function flower(x,y,r,c,rot,a=1){g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=a;g.fillStyle=c;for(let i=0;i<6;i++){g.rotate(T/6);g.beginPath();g.ellipse(0,-r*.6,r*.33,r*.62,0,0,T);g.fill()}dot(0,0,r*.22,'#ffe3a1',a);g.restore()}
+function add(o){parts.push(Object.assign({vx:0,vy:0,l:1,d:.012,r:2,c:'#fff',a:R()*T},o));if(parts.length>260)parts.shift()}
+const shoot=(x,y,vx,vy)=>add({k:'s',x,y,vx,vy,d:.018});
+function frame(ms){const t=calm?0:ms/1000;px+=(tx-px)*.06;py+=(ty-py)*.06;
+let q=g.createLinearGradient(0,0,0,H);[[0,'#070520'],[.4,'#1d1458'],[.68,'#4b318f'],[.82,'#8c78d8'],[1,'#17104a']].forEach(a=>q.addColorStop(...a));g.fillStyle=q;g.fillRect(0,0,W,H);
+glow(W*.15+Math.sin(t/9)*40+px,H*.22+py,W*.75,'#7a3fd055');glow(W*.9+Math.cos(t/11)*40+px,H*.48+py,W*.7,'#2f7ee04d');
+stars.forEach(o=>dot((o.x*W+px*o.z+W)%W,o.y*H+py*o.z,o.z*.45,'#fff',.45+.55*Math.abs(Math.sin(t*.9+o.p))));
+const k=Math.min(W,430)/330,hx=W*.03+px*1.5,hy=H*.09+py*1.5;g.strokeStyle='#cbb0ff55';g.lineWidth=1;g.beginPath();horse.forEach((p,i)=>g[i?'lineTo':'moveTo'](hx+p[0]*k,hy+p[1]*k));g.stroke();
+horse.forEach((p,i)=>{const x=hx+p[0]*k,y=hy+p[1]*k;glow(x,y,7+3*Math.sin(t*2+i),'#dccbffaa');dot(x,y,1.6,'#fff')});
+const mx=W*.82+px*2,my=H*.13+py*2;glow(mx,my,90,'#e9e0ff66');g.fillStyle='#fff6e8';g.beginPath();g.arc(mx,my,26,-T/4,T/4);g.ellipse(mx,my,13,26,0,T/4,-T/4,true);g.fill();
+const sea=H*.82;for(let n=0;n<3;n++){g.fillStyle=['#3b2c86cc','#2a2070dd','#150f47'][n];g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,sea+n*H*.04+Math.sin(x/(45+n*20)+t*(1.2-n*.3)+n+px/20)*5);g.lineTo(W,H);g.fill()}
+for(let i=0;i<14;i++){const w=8+i*3+Math.sin(t*2+i)*8;g.fillStyle='#fff1d8';g.globalAlpha=.4-i*.025;g.fillRect(mx-w/2+Math.sin(t+i*2)*5,sea+10+i*9,w,1.5)}g.globalAlpha=1;
+for(let i=0;i<13;i++){const x=i/12*W+px*3,h=28+(i*37%45),s=Math.sin(t*1.3+i)*6+px/3;g.strokeStyle='#4f7f9e';g.lineWidth=2;g.beginPath();g.moveTo(x,H);g.quadraticCurveTo(x,H-h/2,x+s,H-h);g.stroke();flower(x+s,H-h,9+i%3*3,HUE[i%4],s/20)}
+if(!calm&&R()<.05)add({k:'f',x:R()*W,y:-20,vy:.5+R(),r:4+R()*5,c:HUE[R()*4|0],d:.0015});
+if(!calm&&R()<.004)shoot(R()*W*.6,R()*H*.3,7,3);
+if(hold){hold.r=Math.min(hold.r+.45,46);flower(hold.x,hold.y,hold.r,hold.c,t,.95)}
+parts=parts.filter(o=>(o.l-=o.d)>0&&o.y<H+60);
+parts.forEach(o=>{o.x+=o.vx;o.y+=o.vy;const a=Math.min(1,o.l*1.6);
+if(o.k=='f')flower(o.x+Math.sin(t+o.a)*14,o.y,o.r,o.c,o.a+t,a*.9);
+else if(o.k=='s'){const q=g.createLinearGradient(o.x,o.y,o.x-o.vx*12,o.y-o.vy*12);q.addColorStop(0,'#fff');q.addColorStop(1,'transparent');g.strokeStyle=q;g.globalAlpha=a;g.lineWidth=2.5;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(o.x-o.vx*12,o.y-o.vy*12);g.stroke();g.globalAlpha=1}
+else if(o.k=='w'){g.globalAlpha=a;g.font='700 24px Gaegu,cursive';g.textAlign='center';g.shadowColor='#b79bff';g.shadowBlur=14;g.fillStyle='#fff';g.fillText(o.text,o.x,o.y);g.shadowBlur=0;g.globalAlpha=1}
+else dot(o.x,o.y,o.r*o.l,o.c,a)});
+requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const buzz=v=>navigator.vibrate&&navigator.vibrate(v),free=e=>!e.target.closest('button,canvas,.letter');
+addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=Date.now();if(free(e)&&e.isPrimary)hold={x:sx,y:sy,r:4,c:HUE[R()*4|0]}},true);
+const release=()=>{if(hold&&hold.r>8){add({k:'f',x:hold.x,y:hold.y,vy:-.9,r:hold.r,c:hold.c,d:.004});for(let i=0;i<18;i++)add({x:hold.x,y:hold.y,vx:R()*4-2,vy:R()*4-2,c:hold.c,r:3});buzz(20);tone(520+hold.r*8,0,.5)}hold=null};
+addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,n=Math.hypot(dx,dy);if(free(e)&&n>90&&Date.now()-st<400)shoot(sx,sy,dx/n*11,dy/n*11);release()});
+addEventListener('pointercancel',()=>hold=null);
+addEventListener('touchmove',e=>{const a=e.touches[0],b=e.touches[1];if(Math.hypot(a.clientX-sx,a.clientY-sy)>15)hold=null;tx=(a.clientX/W-.5)*14;
+if(b){const x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2,z=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/40,u=R()*T;add({x:x+z*16*Math.sin(u)**3,y:y-z*(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u)),r:3.5,c:'#f3c4ff',d:.014})}
+else add({x:a.clientX,y:a.clientY,vx:R()-.5,vy:R()-.2,r:3,c:HUE[R()*4|0],d:.025})},{passive:true});
+let last=0;function shower(){if(Date.now()-last<2500)return;last=Date.now();buzz([30,50,30]);
+for(let i=0;i<60;i++)add({k:'f',x:R()*W,y:-R()*H*.5,vy:2+R()*2,r:5+R()*9,c:HUE[i%4],d:.004});
+['Happy birthday','Joyeux anniversaire','كل عام وأنتِ بخير','Buon compleanno','Alles Gute','Feliz cumpleaños'].forEach((w,i)=>add({k:'w',text:w,x:W/2+(i%2?1:-1)*W*.14,y:H*.2+i*H*.11,vy:-.25,d:.005}))}
+let perm;window.claude&&claude.use('permissions').then(x=>perm=x).catch(()=>{});
+let asked=false;addEventListener('click',()=>{if(asked)return;asked=true;perm&&perm.request(['motion']).catch(()=>{});const h=$('#hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,9000);
+const listen=(E,n,f)=>{if(!window[E])return;const go=()=>addEventListener(n,f);window[E].requestPermission?window[E].requestPermission().then(r=>r=='granted'&&go()).catch(()=>{}):go()};
+listen('DeviceOrientationEvent','deviceorientation',e=>{if(e.gamma==null)return;tx=Math.max(-18,Math.min(18,e.gamma*.6));ty=Math.max(-12,Math.min(12,(e.beta-45)*.35))});
+listen('DeviceMotionEvent','devicemotion',e=>{const a=e.acceleration;if(a&&Math.hypot(a.x,a.y,a.z)>16)shower()})},true);
+new MutationObserver(()=>{const c=$('.cake');if(!c||$('#blow')||!$('.c:not(:disabled)'))return;
+c.insertAdjacentHTML('afterend','<button id="blow">🎤 allow microphone and blow</button>');
+$('#blow').onclick=async()=>{const b=$('#blow');let m,A;try{localStorage.setItem('yass-cake',Date.now())}catch(e){}
+try{A=new(window.AudioContext||window.webkitAudioContext)();A.resume();
+m=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false,autoGainControl:false}});
+try{localStorage.removeItem('yass-cake')}catch(e){}
+const n=A.createAnalyser(),d=new Float32Array(1024);A.createMediaStreamSource(m).connect(n);b.textContent='🎤 listening… blow now';b.disabled=true;
+const iv=setInterval(()=>{n.getFloatTimeDomainData(d);const v=Math.sqrt(d.reduce((t,x)=>t+x*x,0)/d.length),left=document.querySelectorAll('.c:not(:disabled)');if(c.isConnected&&v>.11)[...left].slice(0,2).forEach(x=>x.click());if(!c.isConnected||!$('.c:not(:disabled)')){clearInterval(iv);m.getTracks().forEach(x=>x.stop());A.close();b.remove()}},100)}
+catch(e){A&&A.close();m&&m.getTracks().forEach(x=>x.stop());b.textContent='no microphone here, tap the flames';b.disabled=true}}}).observe(s,{childList:true});
+try{const t=+localStorage.getItem('yass-cake');localStorage.removeItem('yass-cake');if(Date.now()-t<120000)cake()}catch(e){}
+})();</script>
+</body></html>
